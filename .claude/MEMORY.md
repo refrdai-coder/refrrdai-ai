@@ -1,0 +1,4 @@
+- [Stripe webhook order](memories/stripe-webhook-order.md) — Process subscription.created before subscription.updated to avoid race conditions
+- [Supabase auth cookie fix](memories/supabase-cookie-fix.md) — updateSession() must run on every request, not just protected routes
+- [Drizzle migration pattern](memories/drizzle-migration.md) — Always run drizzle-kit push locally before generating migration files
+- [Build optimization](memories/build-optimization.md) — Dynamic imports for StripePricingTable reduced bundle by 40KB

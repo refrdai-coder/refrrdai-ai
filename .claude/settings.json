@@ -1,0 +1,140 @@
+{
+  "permissions": {
+    "allow": [
+      "Read", "Glob", "Grep", "Edit", "Write",
+      "Bash(npm run dev)",
+      "Bash(npm run build)",
+      "Bash(npm run lint)",
+      "Bash(npm run db:migrate)",
+      "Bash(npx drizzle-kit *)",
+      "Bash(npx tsx scripts/*)",
+      "Bash(npx tsc --noEmit*)",
+      "Bash(curl http://localhost*)",
+      "Bash(git *)",
+      "Bash(gh pr *)",
+      "Bash(gh issue *)",
+      "Bash(gh run *)"
+    ],
+    "deny": [
+      "Bash(rm -rf *)",
+      "Bash(*--force*)",
+      "Bash(*DROP TABLE*)",
+      "Bash(*STRIPE_SECRET*)",
+      "Bash(*SUPABASE_SERVICE*)",
+      "Bash(*DATABASE_URL*)",
+      "Bash(npx tsx stripeSetup.ts)",
+      "Bash(vercel deploy*)",
+      "Bash(git push origin main*)"
+    ]
+  },
+  "hooks": {
+
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '📋 Project: REFRDai (Next.js 14 + Supabase + Stripe)' && echo '🔧 Hooks: Prettier + ESLint auto-format | TypeCheck on build' && echo '🔒 Security: Secret blocking enabled' && echo '📡 MCP: Supabase + Stripe + GitHub connected'"
+          }
+        ]
+      },
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'REMINDER after compact: This is REFRDai - Next.js 14 + Supabase Auth + Stripe Billing + Drizzle ORM. Server Components by default. Always verify Stripe webhook signatures. Check CLAUDE.md for full context.'"
+          }
+        ]
+      }
+    ],
+
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if echo \"$CLAUDE_TOOL_INPUT\" | grep -qE '(STRIPE_SECRET|STRIPE_WEBHOOK|SUPABASE_SERVICE_ROLE|DATABASE_URL|JWT_SECRET|ANON_KEY|password|secret_key)'; then echo '{\"decision\": \"block\", \"reason\": \"🔒 Blocked: command may expose secrets or credentials\"}'; exit 0; fi"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if echo \"$CLAUDE_TOOL_INPUT\" | grep -qE 'git push origin main|git push -f|git reset --hard'; then echo '{\"decision\": \"ask\", \"reason\": \"⚠️ WARNING: Destructive git operation detected. Pushing to main or force operations require manual confirmation.\"}'; exit 0; fi"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if echo \"$CLAUDE_TOOL_INPUT\" | grep -qE 'rm -rf|DROP TABLE|DROP DATABASE|truncate'; then echo '{\"decision\": \"block\", \"reason\": \"🚫 Blocked: Destructive operation. Never delete files/tables from Claude Code.\"}'; exit 0; fi"
+          }
+        ]
+      }
+    ],
+
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [[ \"$CLAUDE_FILE\" == *.ts || \"$CLAUDE_FILE\" == *.tsx || \"$CLAUDE_FILE\" == *.js || \"$CLAUDE_FILE\" == *.jsx ]]; then npx prettier --write --quiet \"$CLAUDE_FILE\" 2>/dev/null && echo '✅ Prettier: formatted'; fi"
+          },
+          {
+            "type": "command",
+            "command": "if [[ \"$CLAUDE_FILE\" == *.ts || \"$CLAUDE_FILE\" == *.tsx ]]; then npx eslint --fix --quiet \"$CLAUDE_FILE\" 2>/dev/null && echo '✅ ESLint: passed' || echo '⚠️ ESLint: warnings found'; fi"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [[ \"$CLAUDE_FILE\" == *.css ]]; then npx prettier --write --quiet \"$CLAUDE_FILE\" 2>/dev/null && echo '✅ CSS formatted'; fi"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "if": "Bash(git commit*)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '✅ Committed. Run npm run lint && npm run build to verify before pushing.'"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "if": "Bash(git push*)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '🚀 Pushed. CI will run lint + build. Claude review will post on the PR.'"
+          }
+        ]
+      }
+    ],
+
+    "Notification": [
+      {
+        "matcher": "permission_prompt",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "notify-send 'Claude Code' 'Permission required - check terminal' 2>/dev/null || true"
+          }
+        ]
+      }
+    ]
+  }
+}

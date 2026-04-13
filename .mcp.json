@@ -1,0 +1,46 @@
+{
+  "mcp": [
+    {
+      "type": "stdio",
+      "name": "github",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_TOKEN": "$GITHUB_TOKEN"
+      },
+      "description": "GitHub: PRs, issues, CI status, code review, branches, compare diffs"
+    },
+    {
+      "type": "stdio",
+      "name": "slack",
+      "command": "npx",
+      "args": ["-y", "@anthropic/mcp-slack"],
+      "env": {
+        "SLACK_BOT_TOKEN": "$SLACK_BOT_TOKEN",
+        "SLACK_TEAM_ID": "$SLACK_TEAM_ID"
+      },
+      "description": "Slack: post updates to channels, read threads, notify team on deploys/PRs"
+    },
+    {
+      "type": "stdio",
+      "name": "supabase",
+      "command": "npx",
+      "args": ["-y", "supabase-mcp-server"],
+      "env": {
+        "SUPABASE_URL": "$NEXT_PUBLIC_SUPABASE_URL",
+        "SUPABASE_SERVICE_KEY": "$SUPABASE_SERVICE_ROLE_KEY"
+      },
+      "description": "Supabase: query database, manage auth users, check RLS policies"
+    },
+    {
+      "type": "stdio",
+      "name": "stripe",
+      "command": "npx",
+      "args": ["-y", "@stripe/mcp"],
+      "env": {
+        "STRIPE_SECRET_KEY": "$STRIPE_SECRET_KEY"
+      },
+      "description": "Stripe: check subscriptions, list webhook events, manage customers"
+    }
+  ]
+}
